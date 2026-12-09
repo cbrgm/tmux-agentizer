@@ -24,9 +24,27 @@ tmux already does the hard part: it keeps the terminals alive, splits them and l
 - State is stored as tmux options on the pane -> `tmux show-options -p` shows it, your own formats can use it, closing the pane removes it.
 - Agents report their own state through hooks, so it is exact and instant. Panes that only look like an agent still show up, as `unknown`.
 
+### Scope
+
+In scope:
+
+- show which agents run where, what they do and which one waits for you
+- jump to an agent, and to the one that has waited longest
+- tell you when an agent needs you, through tmux or a command you set
+- let scripts read that state and send a prompt to an agent that is ready for one
+
+Out of scope, on purpose:
+
+- starting agents, or managing panes, windows and layouts -> that is tmux
+- bringing sessions back after a restart
+- agents on other machines, in containers or sandboxes
+- git worktrees, a sidebar that is always there, a phone app
+
+If you want something from the second list, Herdr, Orca and Rex cover most of it between them. If tmux is where you work and all you miss is knowing what your agents are doing, this is enough.
+
 ## Install
 
-Needs tmux (tested on 3.8, popups need 3.2+) and `fzf` for the picker.
+Needs tmux (tested on 3.4 and 3.8, popups need 3.2+) and `fzf` for the picker.
 
 **As a tmux plugin**, with [TPM](https://github.com/tmux-plugins/tpm):
 
@@ -34,7 +52,7 @@ Needs tmux (tested on 3.8, popups need 3.2+) and `fzf` for the picker.
 set -g @plugin 'cbrgm/tmux-agentizer'
 ```
 
-On first start the plugin downloads the binary for your platform from the latest release (`tmux-agentizer_<os>-<arch>`), checks it against the published `.sha256` and keeps it in the plugin directory. Updating the plugin (`prefix + U`) fetches the latest binary again. A `tmux-agentizer` on your `PATH` or in `~/go/bin` is used instead if there is one.
+On first start the plugin downloads the binary for your platform from the latest release with `curl` (`tmux-agentizer_<os>-<arch>`), checks it against the published `.sha256` and keeps it in the plugin directory. Updating the plugin (`prefix + U`) fetches the latest binary again. A `tmux-agentizer` on your `PATH` or in `~/go/bin` is used instead if there is one.
 
 **Manually**, with Go:
 
@@ -69,6 +87,18 @@ tmux-agentizer install claude
 
 The session with the most urgent agent comes first, and Enter on a session line jumps to that agent.
 
+Inside the picker, typing filters right away, like any fzf popup:
+
+| Key | Does |
+|---|---|
+| type | filter by text. Agents that do not match drop out, the tree stays a tree |
+| `↑` / `↓` or `ctrl-k` / `ctrl-j` | up / down |
+| `enter` | jump to the agent |
+| `tab` | show or hide the preview |
+| `ctrl-r` | mark a finished agent read or unread, without jumping to it |
+| `shift-up` / `shift-down` | scroll the preview |
+| `esc` | close |
+
 ### Dashboard
 
 The popup is for a quick look. To keep the list on screen, run `tmux-agentizer` without arguments in a pane, a split or a window of its own:
@@ -81,19 +111,7 @@ Start it with `--no-preview` for the list only, which suits a narrow split. `tab
 
 It is the same list, but it stays: enter jumps to the agent and the dashboard keeps running where you left it, `esc` clears the filter, `ctrl-c` quits. It is an ordinary program in a pane you opened, nothing runs when you close it. If your tmux switches panes on `ctrl-h/j/k/l`, in the style of vim-tmux-navigator, that keeps working from there: `ctrl-h` and `ctrl-l` switch to the pane left and right of it, `ctrl-j` and `ctrl-k` to the one below and above once the cursor is on the last or first agent.
 
-`tmux-agentizer help` lists all commands.
-
-Inside the picker, typing filters right away, like any fzf popup:
-
-| Key | Does |
-|---|---|
-| type | filter by text. Agents that do not match drop out, the tree stays a tree |
-| `↑` / `↓` or `ctrl-k` / `ctrl-j` | up / down |
-| `enter` | jump to the agent |
-| `tab` | show or hide the preview |
-| `ctrl-r` | mark a finished agent read or unread, without jumping to it |
-| `shift-up` / `shift-down` | scroll the preview |
-| `esc` | close |
+### Keys, status line, scripts
 
 Change the keys with `set -g @agentizer-pick-key` and `@agentizer-next-key` before the `setup` line. The value `none` leaves a key unbound, for a binding of your own such as `bind -n M-a display-popup -E 'tmux-agentizer pick'`.
 
@@ -109,9 +127,11 @@ echo "CI failed on main, check the test job" | tmux-agentizer send %13
 tmux-agentizer version
 ```
 
+`tmux-agentizer help` lists all commands.
+
 `send` only types when the agent is at rest (`idle`, `done` or `error`), then waits until it reports `working`. Exit codes: `2` busy, `3` blocked, `4` typed but unconfirmed (do not retry blindly). `--force` skips the check.
 
-The JSON format, the exit codes and an example add-on are in [docs/scripting.md](docs/scripting.md).
+The JSON format, the exit codes and what scripts can rely on are in [docs/scripting.md](docs/scripting.md).
 
 ## Agents
 
@@ -167,10 +187,11 @@ Each agent pane carries these tmux options:
 | `@agentizer-state` | `working`, `blocked`, `error`, `done` or `idle` |
 | `@agentizer-since` | when that state began, in seconds since the epoch |
 | `@agentizer-subject` | the last prompt, shortened |
-| `@agentizer-reason` | what it is blocked on |
+| `@agentizer-reason` | what it is blocked on, or the error it stopped with |
 | `@agentizer-path` | the directory the agent works in, if it reports one |
 | `@agentizer-result` | the first line of what the agent said when it finished |
 | `@agentizer-mode` | how the agent may act, e.g. `plan` or `bypass`. `default` is stored but not shown |
+| `@agentizer-session` | the id of the agent session the pane belongs to, so an agent started from inside it cannot overwrite its state |
 
 They are plain values, so they work in your own tmux formats, for example a red dot in the pane border of a blocked agent:
 
