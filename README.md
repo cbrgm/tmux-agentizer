@@ -5,9 +5,11 @@
 [![License](https://img.shields.io/github/license/cbrgm/tmux-agentizer)](https://github.com/cbrgm/tmux-agentizer/blob/main/LICENSE)
 [![go-lint-test](https://github.com/cbrgm/tmux-agentizer/actions/workflows/go-lint-test.yml/badge.svg)](https://github.com/cbrgm/tmux-agentizer/actions/workflows/go-lint-test.yml)
 
-Agent dashboard for tmux. Shows which coding agents run in which pane, what they are doing and which one is waiting for you. `prefix A` opens it, enter jumps to the agent.
+**Agent dashboard for tmux. Shows which coding agents run in which pane, what they are doing and which one is waiting for you.** `prefix A` opens it, enter jumps to the agent.
 
-A thin layer on top of tmux: no daemon, no second multiplexer, all state kept in tmux itself.
+A thin layer on top of tmux: no daemon, no second multiplexer, all state kept in tmux itself. It is lightweight, a single binary written in Go with no dependencies beyond the standard library.
+
+It started as a fix for my own workflow. Then I decided to make a project out of it.
 
 ![The picker: agents grouped by tmux session, with a live view of the selected pane](docs/demo.png)
 
