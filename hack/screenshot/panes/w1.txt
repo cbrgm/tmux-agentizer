@@ -1,0 +1,8 @@
+
+> write tests for the cart reducer
+
+● Reading src/cart/reducer.ts
+
+● Writing src/cart/reducer.test.ts
+
+✻ Working… (esc to interrupt)

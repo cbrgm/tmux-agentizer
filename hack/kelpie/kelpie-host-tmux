@@ -1,0 +1,55 @@
+#!/bin/sh
+# kelpie-host-tmux: lets kelpie reach agents in tmux through tmux-agentizer.
+#
+# kelpie (https://github.com/metalmatze/kelpie) calls a host with one of the
+# subcommands below. Needs tmux-agentizer and jq on PATH.
+#
+# Register it in kelpie's config file. The key has to be tmux, the name the
+# script gives itself:
+#
+#	hosts:
+#	  tmux:
+#	    command: [/path/to/kelpie-host-tmux]
+#
+# Tried with a kelpie built from its source in November 2026: it loaded the
+# host, listed an agent's pane as a workspace and delivered a reminder into
+# it. Watches on pull requests were not tried. An agent in the error state is
+# reported as is, which kelpie reads as unknown.
+set -eu
+
+fail() {
+	printf '{"code": "%s", "message": "%s"}\n' "$1" "$2" >&2
+	exit 1
+}
+
+case "${1:-}" in
+describe)
+	# The name has to be the key this host has under hosts: in kelpie's config.
+	printf '{"kelpie": 1, "name": "tmux", "reports_agent": true, "term_program": "tmux", "caller_env": ["TMUX_PANE"]}\n'
+	;;
+caller)
+	[ -n "${TMUX_PANE:-}" ] || exit 1
+	printf '%s\n' "$TMUX_PANE"
+	;;
+workspaces)
+	tmux-agentizer list --json |
+		jq '[.agents[] | {id: .pane, path, branch, agent: true, state} | with_entries(select(.value != null))]'
+	;;
+state)
+	tmux-agentizer list --json --pane "$2" | jq -r '.agents[0].state // "unknown"'
+	;;
+deliver)
+	code=0
+	tmux-agentizer send "$2" 2>/dev/null || code=$?
+	case "$code" in
+	0) ;;
+	2) fail busy "agent is working" ;;
+	3) fail blocked "agent waits for an answer" ;;
+	4) fail unconfirmed "typed, but the agent did not start working" ;;
+	*) fail failed "could not send to $2" ;;
+	esac
+	;;
+*)
+	exit 64
+	;;
+esac

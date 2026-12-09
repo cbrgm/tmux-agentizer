@@ -1,0 +1,6 @@
+
+> tidy the tmux config
+
+● Done. Removed four unused bindings.
+
+> 

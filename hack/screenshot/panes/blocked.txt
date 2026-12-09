@@ -1,0 +1,26 @@
+
+> add coupon codes to the checkout
+
+● I'll add a coupon field to the checkout form, validate the code on the
+  server and cover both with tests.
+
+● Update(src/checkout/CouponField.tsx)
+  ⎿  Added 42 lines
+
+● Update(api/orders/discount.ts)
+  ⎿  Added 18 lines, removed 3 lines
+
+● Bash(npm test -- checkout)
+
+────────────────────────────────────────────────────────────────────────
+ Bash command
+
+   npm test -- checkout
+   Run the checkout test suite
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don't ask again for npm test commands
+   3. No, and tell the agent what to do differently
+
+ Esc to cancel

@@ -1,0 +1,6 @@
+
+> fix the feed parser for empty enclosures
+
+● Fixed. Empty enclosure tags are skipped now and a test covers it.
+
+> 

@@ -1,0 +1,75 @@
+{
+  "generated_at": "2026-12-08T15:59:06.401233+01:00",
+  "version": "",
+  "files": [
+    {
+      "path": ".editorconfig"
+    },
+    {
+      "path": ".github/FUNDING.yml"
+    },
+    {
+      "path": ".github/auto_assign.yml"
+    },
+    {
+      "path": ".github/issue_template.md"
+    },
+    {
+      "path": ".github/pull_request_template.md"
+    },
+    {
+      "path": ".github/renovate.json"
+    },
+    {
+      "path": ".github/settings.yml"
+    },
+    {
+      "path": ".github/workflows/autoassign.yml"
+    },
+    {
+      "path": ".github/workflows/automerge.yml"
+    },
+    {
+      "path": ".github/workflows/notify.yml"
+    },
+    {
+      "path": ".github/workflows/stale.yml"
+    },
+    {
+      "path": ".github/workflows/tag.yml"
+    },
+    {
+      "path": "CODEOWNERS"
+    },
+    {
+      "path": "CONTRIBUTING.md"
+    },
+    {
+      "path": "LICENSE"
+    },
+    {
+      "path": ".github/workflows/go-binaries.yml"
+    },
+    {
+      "path": ".github/workflows/go-lint-test.yml"
+    },
+    {
+      "path": ".gitignore"
+    },
+    {
+      "path": ".go-version"
+    },
+    {
+      "path": ".golangci.yml"
+    },
+    {
+      "path": "Makefile"
+    },
+    {
+      "path": "SECURITY.md"
+    },
+    {
+      "path": "cliff.toml"
+    }
+  ]
+}

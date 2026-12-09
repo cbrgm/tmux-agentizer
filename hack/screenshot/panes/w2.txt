@@ -1,0 +1,6 @@
+
+> migrate the invoices table to bigint ids
+
+● Running the migration against the staging copy
+
+✻ Working… (esc to interrupt)
